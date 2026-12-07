@@ -497,7 +497,7 @@ function render(){
       '<div class="card-body"><div class="price">'+peso(l.price)+(l.mode==="Rent"?'<small style="font-size:15px">/month</small>':'')+'</div>'+
       (inc&&isLot(l)?'<span class="inc-ok">No income requirement</span>':'')+(inc&&l.min_income!=null?'<span class="inc-ok'+(+l.min_income>iLo?' maybe':'')+'">'+(+l.min_income>iLo?'May qualify · needs ₱':'You qualify · needs ₱')+Math.round(l.min_income).toLocaleString('en-PH')+'/mo</span>':'')+'<div class="monthly">'+esc(l.monthly)+'</div><h3><button type="button" class="dlink" data-detail="'+i+'">'+esc(l.title)+'</button></h3><div class="loc">'+esc(l.location)+'</div><div class="meta">'+esc(l.meta)+'</div>'+
       calcBox(l.calc,i)+reqBox(l.reqs,i)+(perks.length?'<ul class="perks">'+perks.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>':'')+
-      '<button type="button" class="btn btn-more" data-detail="'+i+'">View full details &amp; photos</button>'+(/sold out/i.test(l.badge||'')?'<a class="btn btn-navy" data-wait="'+esc(l.title)+'" href="#contact">Notify me when it re-opens</a></div></article>':
+      (l.video?'<button type="button" class="btn btn-more" data-detail="'+i+'" data-video="1">▶ Watch video tour</button>':'')+'<button type="button" class="btn btn-more" data-detail="'+i+'">View full details &amp; photos</button>'+(/sold out/i.test(l.badge||'')?'<a class="btn btn-navy" data-wait="'+esc(l.title)+'" href="#contact">Notify me when it re-opens</a></div></article>':
       '<a class="btn btn-coral" '+(CONFIG.calendly?'target="_blank" rel="noopener" ':'data-ask="'+esc(l.title)+'" ')+'href="'+esc(viewHref)+'">Schedule a viewing</a></div></article>');
   }).join("");
 }
@@ -617,6 +617,7 @@ function dvHtml(l){
   var rq=dvReqs(l.reqs);
   return dvTabs(l)+(ph.length?'<button type="button" class="dv-hero" data-dvph="0" aria-label="Open photos full screen"><img src="'+esc(ph[0])+'" alt="'+esc(l.title)+'"><span>⤢ '+ph.length+' photo'+(ph.length>1?'s':'')+' · tap for full screen</span></button>'+
       (ph.length>1?'<div class="dv-thumbs">'+ph.map(function(u,k){return '<button type="button" data-dvph="'+k+'" aria-label="Photo '+(k+1)+' full screen"><img src="'+esc(u)+'" alt="" loading="lazy"></button>'}).join("")+'</div>':'<div style="height:14px"></div>'):'')+
+    (l.video?'<div class="dv-card" id="dvVideo"><h3>Video tour</h3><video src="'+esc(l.video)+'" controls playsinline preload="metadata"'+(ph.length?' poster="'+esc(ph[0])+'"':'')+' style="display:block;width:100%;max-height:75vh;border-radius:12px;background:#000"></video></div>':'')+
     '<div class="dv-card"><div class="dv-badges">'+badges.map(function(b){return '<span>'+esc(b)+'</span>'}).join("")+'</div>'+
       '<h2>'+esc(l.title)+'</h2><div class="loc">📍 '+esc(l.location)+'</div>'+
       '<div class="dv-price" style="margin-top:10px">'+(+l.price?peso(l.price):'Price on request')+(l.mode==="Rent"?'<small style="font-size:15px">/month</small>':'')+'</div>'+
@@ -649,7 +650,7 @@ function dvOpen(l, push){
   if(push!==false && l.id){ try{ history.pushState({dv:l.id},"","#listing-"+l.id); }catch(_){} }
   $("#dvX").focus();
 }
-function dvHide(){ $("#dv").hidden=true; DV=null; if($("#lb").hidden) document.body.style.overflow=""; }
+function dvHide(){ var v=document.querySelector("#dv video"); if(v) v.pause(); $("#dv").hidden=true; DV=null; if($("#lb").hidden) document.body.style.overflow=""; }
 function dvClose(){ if(history.state && history.state.dv){ history.back(); } else { dvHide(); try{ history.replaceState(null,"",location.pathname+location.search+"#listings"); }catch(_){} } }
 window.addEventListener("popstate",function(){ var m=location.hash.match(/^#listing-(.+)$/); if(m){ var l=LISTINGS.filter(function(x){return String(x.id)===m[1]})[0]; if(l){ dvOpen(l,false); return; } } if(!$("#dv").hidden) dvHide(); });
 $("#dvX").addEventListener("click",dvClose);
@@ -659,7 +660,7 @@ $("#dvShare").addEventListener("click",function(){
   try{ navigator.clipboard.writeText(url).then(function(){ b.textContent="Link copied ✓"; setTimeout(function(){b.textContent="Share"},2000); }); }catch(_){ prompt("Copy this link:",url); }
 });
 document.addEventListener("click",function(e){
-  var d=e.target.closest("[data-detail]"); if(d){ dvOpen(SHOWN[+d.dataset.detail]); return; }
+  var d=e.target.closest("[data-detail]"); if(d){ dvOpen(SHOWN[+d.dataset.detail]); if(d.dataset.video&&$("#dvVideo")) $("#dvVideo").scrollIntoView({block:"start"}); return; }
   var p=e.target.closest("[data-dvph]"); if(p && DV){ lbOpen(DV,p,+p.dataset.dvph); return; }
   var a=e.target.closest('#dv a[href="#contact"]'); if(a){ dvHide(); try{ history.replaceState(null,"",location.pathname+"#contact"); }catch(_){} }
 });
