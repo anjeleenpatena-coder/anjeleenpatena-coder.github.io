@@ -667,7 +667,7 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){ if(e.key==="Escape" && $("#lb").hidden && !$("#dv").hidden) dvClose(); });
 function dvFromHash(){ var m=location.hash.match(/^#listing-(.+)$/); if(!m) return; var l=LISTINGS.filter(function(x){return String(x.id)===m[1]})[0]; if(l) dvOpen(l,false); }
 function norm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-var PROVINCES=["rizal","laguna","cavite","batangas","bulacan","pampanga","tarlac","quezon","bataan","davao del norte","metro manila","iloilo","benguet"];
+var PROVINCES=["rizal","laguna","cavite","batangas","bulacan","pampanga","tarlac","quezon","bataan","davao del norte","metro manila","iloilo","benguet","nueva ecija"];
 var CITY_PROV={manila:"Metro Manila",mandaluyong:"Metro Manila",marikina:"Metro Manila",pasig:"Metro Manila",quezon:"Metro Manila",makati:"Metro Manila",taguig:"Metro Manila",baguio:"Benguet"};
 /* City or municipality only, e.g. "Antipolo, Rizal". Ignores subdivision, street and barangay. */
 function cityOf(l){
