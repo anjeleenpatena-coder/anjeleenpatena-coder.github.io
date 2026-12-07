@@ -463,14 +463,14 @@ function applyConfig(){
 }
 function fillFilters(){
   var sel=$("#fLoc"); sel.innerHTML='<option value="">All locations</option>';
-  Array.from(new Set(LISTINGS.map(function(l){return l.location}))).filter(Boolean).sort().forEach(function(l){var o=document.createElement("option");o.textContent=l;sel.appendChild(o)});
+  Array.from(new Set(LISTINGS.map(cityOf))).filter(Boolean).sort().forEach(function(l){var o=document.createElement("option");o.textContent=l;sel.appendChild(o)});
   fillBudget();
 }
 function fillBudget(){ $("#fBudget").innerHTML = BUDGETS[mode].map(function(b){return '<option value="'+b[0]+'">'+b[1]+'</option>'}).join(""); }
 function render(){
   var t=$("#fType").value, loc=$("#fLoc").value, b=$("#fBudget").value, src=$("#fSource").value, inc=$("#fInc").value, iLo=0, iHi=Infinity; if(inc){var ip=inc.split("-");iLo=+ip[0];iHi=+ip[1]} qw=norm($("#fQ").value).split(/\s+/).filter(Boolean);
   var min=0,max=Infinity; if(b){var p=b.split("-");min=+p[0];max=+p[1]}
-  var list = LISTINGS.filter(function(l){return l.mode===mode && (!t||l.type===t) && (!loc||l.location===loc) && +l.price>=min && +l.price<=max && (!src||(src==='owner'&&l.direct_owner)||(src==='4ph'&&/4PH/i.test(l.badge||''))||(src==='pre'&&l.status==='Pre-Selling')||(src==='rfo'&&l.status==='Ready for Occupancy')||(src==='inhouse'&&/in-house/i.test((l.monthly||'')+' '+(l.calc||'')+' '+(l.badge||'')))) && (!inc||isLot(l)||(l.min_income!=null&&+l.min_income<=iHi)) && (!qw.length||qw.every(function(w){return hay(l).indexOf(w)>-1}))});
+  var list = LISTINGS.filter(function(l){return l.mode===mode && (!t||l.type===t) && (!loc||cityOf(l)===loc) && +l.price>=min && +l.price<=max && (!src||(src==='owner'&&l.direct_owner)||(src==='4ph'&&/4PH/i.test(l.badge||''))||(src==='pre'&&l.status==='Pre-Selling')||(src==='rfo'&&l.status==='Ready for Occupancy')||(src==='inhouse'&&/in-house/i.test((l.monthly||'')+' '+(l.calc||'')+' '+(l.badge||'')))) && (!inc||isLot(l)||(l.min_income!=null&&+l.min_income<=iHi)) && (!qw.length||qw.every(function(w){return hay(l).indexOf(w)>-1}))});
   if(inc){ list.sort(function(x,y){return (isLot(x)?1e15:x.min_income)-(isLot(y)?1e15:y.min_income)}); var noInc=LISTINGS.filter(function(l){return l.mode===mode&&l.min_income==null&&!isLot(l)}).length; $("#incNote").innerHTML="Showing homes that match your income. Final approval depends on Pag-IBIG or bank evaluation."+(noInc?" "+noInc+(noInc===1?" more listing needs":" more listings need")+" a personal computation. <a href=\"#contact\">Message me</a>.":""); $("#incNote").hidden=false; } else $("#incNote").hidden=true;
   list = groupOrder(list);
   var nProp = list.filter(function(l){return !l._sub}).length;
@@ -667,6 +667,18 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){ if(e.key==="Escape" && $("#lb").hidden && !$("#dv").hidden) dvClose(); });
 function dvFromHash(){ var m=location.hash.match(/^#listing-(.+)$/); if(!m) return; var l=LISTINGS.filter(function(x){return String(x.id)===m[1]})[0]; if(l) dvOpen(l,false); }
 function norm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+var PROVINCES=["rizal","laguna","cavite","batangas","bulacan","pampanga","tarlac","quezon","bataan","davao del norte","metro manila"];
+var CITY_PROV={manila:"Metro Manila",mandaluyong:"Metro Manila",marikina:"Metro Manila",pasig:"Metro Manila",quezon:"Metro Manila",makati:"Metro Manila",taguig:"Metro Manila",baguio:"Benguet"};
+/* City or municipality only, e.g. "Antipolo, Rizal". Ignores subdivision, street and barangay. */
+function cityOf(l){
+  var s=String(l.location||"").replace(/\([^)]*\)/g,"").split(/\s[·|]\s/)[0];
+  var parts=s.split(",").map(function(x){return x.trim()}).filter(Boolean); if(!parts.length) return "";
+  var last=parts[parts.length-1], prov="", city=last;
+  if(PROVINCES.indexOf(last.toLowerCase())>-1 && parts.length>1){ prov=last; city=parts[parts.length-2]; }
+  city=city.replace(/\s+City$/i,"").replace(/^Sta\.\s/,"Santa ").trim();
+  if(!prov && CITY_PROV[city.toLowerCase()]) prov=CITY_PROV[city.toLowerCase()];
+  return prov ? city+", "+prov : city;
+}
 function isLot(l){return l.type==="Lot / Land"||l.type==="Memorial Lot"}
 function hay(l){return norm([l.title,l.location,l.meta,l.perks,l.badge,l.status,l.type].join(" "))}
 var qT; $("#fQ").addEventListener("input",function(){ $("#qClear").hidden=!this.value; clearTimeout(qT); qT=setTimeout(render,200); });
