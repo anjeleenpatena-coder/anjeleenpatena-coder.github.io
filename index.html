@@ -697,6 +697,8 @@ async function load(){
     if(s.data && s.data.data){ var d=s.data.data; for(var k in d){ if(d[k]!=="" && d[k]!=null) CONFIG[k]=d[k]; } if(d.showAccreditation!==undefined) CONFIG.showAccreditation=d.showAccreditation; }
     var l = await sb.from("re_listings").select("*").eq("active",true).order("sort").order("created_at",{ascending:false});
     LISTINGS = l.data || [];
+    /* Lowest price first. Listings without a price go last. */
+    LISTINGS.sort(function(a,b){ var x=+a.price||Infinity, y=+b.price||Infinity; return x-y; });
   }catch(_){}
   applyConfig(); fillFilters(); render(); dvFromHash();
 }
