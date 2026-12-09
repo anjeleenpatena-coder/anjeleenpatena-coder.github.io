@@ -128,6 +128,22 @@ form.qrow{grid-column:1/-1;display:flex;gap:8px;background:none;border-radius:0;
 .card h3 .dlink:hover{color:var(--coral-dark);text-decoration:underline}
 .btn-more{background:var(--white);color:var(--navy);border:1.5px solid var(--navy);margin-bottom:8px}
 .btn-more:hover{background:var(--mist)}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.share-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--white);color:var(--navy);font:600 13px var(--sans);cursor:pointer;flex-shrink:0}
+.share-btn:hover{border-color:var(--coral);color:var(--coral-dark)}
+.share-btn svg{width:16px;height:16px}
+.sh{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:1100;display:flex;align-items:flex-end;justify-content:center}
+.sh[hidden]{display:none}
+.sh-box{background:var(--white);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:20px 20px 24px}
+@media(min-width:600px){.sh{align-items:center}.sh-box{border-radius:20px}}
+.sh-box h3{font-size:18px;color:var(--navy);margin:0 0 4px}
+.sh-sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+.sh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sh-grid a,.sh-grid button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid var(--line);border-radius:14px;font:600 13px var(--sans);color:var(--ink);text-align:center}
+.sh-grid a:hover,.sh-grid button:hover{background:var(--mist)}
+.sh-grid a:focus-visible,.sh-grid button:focus-visible{outline:3px solid var(--coral)}
+.sh-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 15px var(--sans)}
+.sh-close{all:unset;cursor:pointer;display:block;width:100%;text-align:center;margin-top:14px;padding:12px 0;border-radius:999px;background:var(--mist);font:600 14px var(--sans);color:var(--navy)}
 .dv{position:fixed;inset:0;background:var(--mist);z-index:900;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dv[hidden]{display:none}
 .dv-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy);color:var(--white)}
@@ -310,6 +326,22 @@ footer a{color:#BFCDE0}
   <div class="dv-bar"><button type="button" id="dvX" aria-label="Back to listings">‹ Back</button><b id="dvBarT"></b><button type="button" id="dvShare">Share</button></div>
   <div class="dv-in" id="dvBody"></div>
 </div>
+<div class="sh" id="sh" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sh-box">
+    <h3 id="shT">Share this property</h3>
+    <p class="sh-sub" id="shSub"></p>
+    <div class="sh-grid">
+      <a id="shMsgr" target="_blank" rel="noopener"><span class="sh-ic" style="background:#0866FF">m</span>Messenger</a>
+      <a id="shViber"><span class="sh-ic" style="background:#7360F2">V</span>Viber</a>
+      <a id="shWa" target="_blank" rel="noopener"><span class="sh-ic" style="background:#25D366">W</span>WhatsApp</a>
+      <a id="shFb" target="_blank" rel="noopener"><span class="sh-ic" style="background:#1877F2">f</span>Facebook</a>
+      <a id="shSms"><span class="sh-ic" style="background:#5A6B80">✉</span>Text / SMS</a>
+      <button type="button" id="shCopy"><span class="sh-ic" style="background:#E8735A">🔗</span><span id="shCopyT">Copy link</span></button>
+    </div>
+    <button type="button" class="sh-close" id="shMore" hidden>More apps…</button>
+    <button type="button" class="sh-close" id="shX">Close</button>
+  </div>
+</div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Property photos">
   <button type="button" class="lb-x" id="lbX" aria-label="Close photos">×</button>
   <div class="lb-title" id="lbTitle"></div>
@@ -432,6 +464,7 @@ var CONFIG = {
   reviews:[]
 };
 var LISTINGS = [];
+var SHARE_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 var BUDGETS = {
   Sale:[["", "Any budget"],["0-2000000","Up to ₱2M"],["2000000-5000000","₱2M to ₱5M"],["5000000-999999999","Above ₱5M"]],
   Rent:[["", "Any budget"],["0-10000","Up to ₱10K/month"],["10000-20000","₱10K to ₱20K/month"],["20000-9999999","Above ₱20K/month"]]
@@ -494,7 +527,7 @@ function render(){
     return '<article class="card"'+(l._sub?' hidden':'')+(l.group_name?' data-grp="'+esc(l.group_name)+'" data-gi="'+i+'"':'')+'>'+optTabs(l,list,i)+'<div class="thumb">'+photoArea+
       '<span class="tag'+(l.mode==="Rent"?' rent':'')+'">'+esc(l.type)+(l.mode==="Rent"?' for rent':'')+'</span>'+((l.direct_owner||l.badge)?'<span class="owner-wrap">'+(l.direct_owner?'<span class="owner">Direct to Owner</span>':'')+String(l.badge||'').split('|').map(function(b){b=b.trim();return b?'<span class="owner'+(/sold out/i.test(b)?' sold':'')+'">'+esc(b)+'</span>':''}).join('')+'</span>':'')+'</div>'+
       (multi?'<div class="strip" data-strip="'+i+'">'+ph.map(function(u,k){return '<button type="button" data-jump="'+i+'" data-at="'+k+'" aria-label="Show photo '+(k+1)+'"'+(k?'':' aria-current="true"')+'><img src="'+esc(u)+'" alt="" loading="lazy"></button>'}).join("")+'</div>':'')+
-      '<div class="card-body"><div class="price">'+peso(l.price)+(l.mode==="Rent"?'<small style="font-size:15px">/month</small>':'')+'</div>'+
+      '<div class="card-body"><div class="price-row"><div class="price">'+peso(l.price)+(l.mode==="Rent"?'<small style="font-size:15px">/month</small>':'')+'</div><button type="button" class="share-btn" data-share="'+i+'" aria-label="Share '+esc(l.title)+' with a client">'+SHARE_IC+'Share</button></div>'+
       (inc&&isLot(l)?'<span class="inc-ok">No income requirement</span>':'')+(inc&&l.min_income!=null?'<span class="inc-ok'+(+l.min_income>iLo?' maybe':'')+'">'+(+l.min_income>iLo?'May qualify · needs ₱':'You qualify · needs ₱')+Math.round(l.min_income).toLocaleString('en-PH')+'/mo</span>':'')+'<div class="monthly">'+esc(l.monthly)+'</div><h3><button type="button" class="dlink" data-detail="'+i+'">'+esc(l.title)+'</button></h3><div class="loc">'+esc(l.location)+'</div><div class="meta">'+esc(l.meta)+'</div>'+
       calcBox(l.calc,i)+reqBox(l.reqs,i)+(perks.length?'<ul class="perks">'+perks.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>':'')+
       (l.video?'<button type="button" class="btn btn-more" data-detail="'+i+'" data-video="1">▶ Watch video tour</button>':'')+'<button type="button" class="btn btn-more" data-detail="'+i+'">View full details &amp; photos</button>'+(/sold out/i.test(l.badge||'')?'<a class="btn btn-navy" data-wait="'+esc(l.title)+'" href="#contact">Notify me when it re-opens</a></div></article>':
@@ -654,17 +687,42 @@ function dvHide(){ var v=document.querySelector("#dv video"); if(v) v.pause(); $
 function dvClose(){ if(history.state && history.state.dv){ history.back(); } else { dvHide(); try{ history.replaceState(null,"",location.pathname+location.search+"#listings"); }catch(_){} } }
 window.addEventListener("popstate",function(){ var m=location.hash.match(/^#listing-(.+)$/); if(m){ var l=LISTINGS.filter(function(x){return String(x.id)===m[1]})[0]; if(l){ dvOpen(l,false); return; } } if(!$("#dv").hidden) dvHide(); });
 $("#dvX").addEventListener("click",dvClose);
-$("#dvShare").addEventListener("click",function(){
-  if(!DV) return; var url=location.origin+location.pathname+"#listing-"+DV.id, b=this;
-  if(navigator.share){ navigator.share({title:DV.title,text:DV.title+(+DV.price?" — "+peso(DV.price):""),url:url}).catch(function(){}); return; }
-  try{ navigator.clipboard.writeText(url).then(function(){ b.textContent="Link copied ✓"; setTimeout(function(){b.textContent="Share"},2000); }); }catch(_){ prompt("Copy this link:",url); }
+var SH=null;
+function shareUrl(l){ return location.origin+location.pathname+"#listing-"+l.id; }
+function shareText(l){
+  return ["🏡 "+l.title, (+l.price?peso(l.price)+(l.mode==="Rent"?"/month":""):""), (l.monthly||""), (l.location?"📍 "+l.location:"")].filter(Boolean).join("\n");
+}
+function shOpen(l,from){
+  if(!l||!l.id) return; SH={l:l,from:from};
+  var url=shareUrl(l), txt=shareText(l)+"\n\nSee photos and details here:\n"+url, e=encodeURIComponent;
+  var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  $("#shSub").textContent=l.title;
+  $("#shMsgr").href=mobile?"fb-messenger://share/?link="+e(url):"https://www.facebook.com/sharer/sharer.php?u="+e(url);
+  $("#shViber").href="viber://forward?text="+e(txt);
+  $("#shWa").href="https://wa.me/?text="+e(txt);
+  $("#shFb").href="https://www.facebook.com/sharer/sharer.php?u="+e(url);
+  $("#shSms").href="sms:?&body="+e(txt);
+  $("#shCopyT").textContent="Copy link";
+  $("#shMore").hidden=!navigator.share;
+  $("#sh").hidden=false; $("#shX").focus();
+}
+function shClose(){ $("#sh").hidden=true; if(SH&&SH.from) SH.from.focus(); SH=null; }
+$("#shX").addEventListener("click",shClose);
+$("#sh").addEventListener("click",function(e){ if(e.target===this) shClose(); });
+$("#shMore").addEventListener("click",function(){ if(!SH) return; var l=SH.l; navigator.share({title:l.title,text:shareText(l),url:shareUrl(l)}).catch(function(){}); });
+$("#shCopy").addEventListener("click",function(){
+  if(!SH) return; var txt=shareText(SH.l)+"\n\nSee photos and details here:\n"+shareUrl(SH.l), t=$("#shCopyT");
+  function done(){ t.textContent="Copied ✓"; setTimeout(function(){t.textContent="Copy link"},2000); }
+  try{ navigator.clipboard.writeText(txt).then(done,function(){ prompt("Copy this:",txt); }); }catch(_){ prompt("Copy this:",txt); }
 });
+$("#dvShare").addEventListener("click",function(){ if(DV) shOpen(DV,this); });
+document.addEventListener("click",function(e){ var b=e.target.closest("[data-share]"); if(b){ shOpen(SHOWN[+b.dataset.share],b); } });
 document.addEventListener("click",function(e){
   var d=e.target.closest("[data-detail]"); if(d){ dvOpen(SHOWN[+d.dataset.detail]); if(d.dataset.video&&$("#dvVideo")) $("#dvVideo").scrollIntoView({block:"start"}); return; }
   var p=e.target.closest("[data-dvph]"); if(p && DV){ lbOpen(DV,p,+p.dataset.dvph); return; }
   var a=e.target.closest('#dv a[href="#contact"]'); if(a){ dvHide(); try{ history.replaceState(null,"",location.pathname+"#contact"); }catch(_){} }
 });
-document.addEventListener("keydown",function(e){ if(e.key==="Escape" && $("#lb").hidden && !$("#dv").hidden) dvClose(); });
+document.addEventListener("keydown",function(e){ if(e.key!=="Escape") return; if(!$("#sh").hidden){ shClose(); return; } if($("#lb").hidden && !$("#dv").hidden) dvClose(); });
 function dvFromHash(){ var m=location.hash.match(/^#listing-(.+)$/); if(!m) return; var l=LISTINGS.filter(function(x){return String(x.id)===m[1]})[0]; if(l) dvOpen(l,false); }
 function norm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 var PROVINCES=["rizal","laguna","cavite","batangas","bulacan","pampanga","tarlac","quezon","bataan","davao del norte","metro manila","iloilo","benguet","nueva ecija"];
