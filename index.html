@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Welcome Home-Rizal PH | Anjeleen Pateña, Real Estate Salesperson</title>
-<meta name="description" content="House and lot, condo and lot listings in Rizal. Pag-IBIG and bank loan help for Filipino families and OFWs, by Anjeleen Pateña, Real Estate Salesperson under Aeroestate Realty Corp.">
+<title>Welcome Home-Rizal PH | Homes for Sale in Rizal</title>
+<meta name="description" content="House and lot, condo and lot listings in Rizal. Pag-IBIG and bank loan help for Filipino families and OFWs. Accredited under Aeroestate Realty Corp.">
 <meta property="og:title" content="Welcome Home-Rizal PH">
 <meta property="og:description" content="Your dream home starts with the right agent. Listings in Rizal with Pag-IBIG and bank loan help.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -268,7 +268,7 @@ footer a{color:#BFCDE0}
 <header>
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Back to top">
-      <div><b data-cfg="brand"></b><span class="role"><span data-cfg="name"></span> · <span data-cfg="title"></span></span><span class="under">Under <img id="logoSmall" alt="" hidden> <span data-cfg="realty"></span></span></div>
+      <div><b>Welcome Home-Rizal PH</b><span class="role"><span data-cfg="title"></span></span><span class="under">Under <img id="logoSmall" alt="" hidden> <span data-cfg="realty"></span></span></div>
     </a>
     <nav aria-label="Main">
       <a href="#listings">Listings</a><a href="#closed-deals">Closed Deals</a><a href="#services">Services</a><a href="#ofw">For OFWs</a><a href="#contact">Contact</a>
@@ -281,7 +281,7 @@ footer a{color:#BFCDE0}
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-text">
-      <span class="eyebrow" data-cfg="brand"></span>
+      <span class="eyebrow">Welcome Home-Rizal PH</span>
       <h1>Your dream home starts with the right agent.</h1>
       <p class="sub">I help Filipino families and OFWs find, finance, and own their home.</p>
       <div class="actions">
@@ -289,7 +289,6 @@ footer a{color:#BFCDE0}
         <a class="btn btn-ghost" href="#contact" data-interest="Sell my property">Sell or rent out</a>
       </div>
       <div class="agent">
-        <strong data-cfg="name"></strong>
         <span><span data-cfg="title"></span>, accredited under <span data-cfg="realty"></span></span>
         <span class="accr" id="accr"></span>
       </div>
@@ -448,7 +447,7 @@ footer a{color:#BFCDE0}
 </section>
 </main>
 
-<footer><div class="wrap"><span>© <span id="yr"></span> <span data-cfg="brand"></span> · <span data-cfg="name"></span>, <span data-cfg="title"></span>, accredited under <span data-cfg="realty"></span>.</span><span>Rizal, Philippines</span></div></footer>
+<footer><div class="wrap"><span>© <span id="yr"></span> Welcome Home-Rizal PH · <span data-cfg="title"></span>, accredited under <span data-cfg="realty"></span>.</span><span>Rizal, Philippines</span></div></footer>
 
 <script>
 var SB_URL="https://djffchbmdvclzcfvoyhi.supabase.co", SB_KEY="sb_publishable__zMWLW4AsgYkDMFJGZH_Sg_2apYlo-i";
@@ -456,7 +455,7 @@ var sb = window.supabase ? window.supabase.createClient(SB_URL,SB_KEY) : null;
 
 /* Defaults. Your saved Admin settings override these. */
 var CONFIG = {
-  brand:"Welcome Home-Rizal PH", name:"Anjeleen Pateña", title:"Real Estate Salesperson", realty:"Aeroestate Realty Corp",
+  brand:"Welcome Home-Rizal PH", name:"", title:"Real Estate Salesperson", realty:"Aeroestate Realty Corp",
   showAccreditation:true, accreditationLabel:"PRC License No.", accreditationNumber:"0022897", accreditationPendingText:"Accreditation transfer in process",
   yearsInSales:"15+", familiesHelped:"",
   messenger:"", viber:"", whatsapp:"https://wa.me/639338552646", calendly:"", phone:"0933-855-2646",
@@ -484,9 +483,9 @@ function applyConfig(){
   link("#lnkMessenger",CONFIG.messenger); link("#lnkViber",CONFIG.viber); link("#lnkWhatsapp",CONFIG.whatsapp); link("#lnkCalendly",CONFIG.calendly);
   $("#phoneLine").textContent = CONFIG.phone ? "Mobile / Viber: " + CONFIG.phone : "";
   $("#familiesBox").hidden = !CONFIG.familiesHelped;
-  setPhoto($("#heroBox"),CONFIG.photoHero,CONFIG.name+", "+CONFIG.title,"center 20%");
-  setPhoto($("#formalBox"),CONFIG.photoFormal,"Portrait of "+CONFIG.name);
-  setPhoto($("#laptopBox"),CONFIG.photoLaptop,CONFIG.name+" assisting a client online");
+  setPhoto($("#heroBox"),CONFIG.photoHero,"Welcome Home-Rizal PH, "+CONFIG.title,"center 20%");
+  setPhoto($("#formalBox"),CONFIG.photoFormal,"Welcome Home-Rizal PH agent portrait");
+  setPhoto($("#laptopBox"),CONFIG.photoLaptop,"Welcome Home-Rizal PH agent assisting a client online");
   if(CONFIG.logo){ $("#logoSmall").src=CONFIG.logo; $("#logoSmall").hidden=false; }
   $("#prcLine").textContent = CONFIG.showAccreditation && CONFIG.accreditationNumber ? (CONFIG.accreditationLabel||"PRC License No.")+" "+CONFIG.accreditationNumber : "";
   if(CONFIG.birBadge){ $("#birImg").src=CONFIG.birBadge; $("#birBox").hidden=false; }
