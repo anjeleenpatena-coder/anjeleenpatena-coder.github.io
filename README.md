@@ -1,6 +1,6 @@
 # Welcome Home-Rizal PH
 
-Welcome Home-Rizal PH: real estate listings in Rizal, under Aeroestate Realty Corp.
+Real estate website of Anjeleen Pateña, Real Estate Salesperson under Aeroestate Realty Corp.
 
 - Website: https://anjeleenpatena-coder.github.io/
 - Admin: https://anjeleenpatena-coder.github.io/admin.html
