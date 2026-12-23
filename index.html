@@ -615,8 +615,11 @@ function groupOrder(list){
   var out=[], seen={};
   list.forEach(function(l){
     if(!l.group_name){ out.push(l); return; }
-    if(seen[l.group_name]) return; seen[l.group_name]=1;
-    list.filter(function(x){return x.group_name===l.group_name}).forEach(function(x,k){ x._sub = k>0; out.push(x); });
+    if(seen[l.group_name]) return;
+    /* available units lead the card; sold out units go to the last tabs */
+    var sold=function(x){return /sold out/i.test(x.badge||"")}, mates=list.filter(function(x){return x.group_name===l.group_name}), avail=mates.filter(function(x){return !sold(x)});
+    if(avail.length && sold(l)) return; seen[l.group_name]=1;
+    avail.concat(mates.filter(sold)).forEach(function(x,k){ x._sub = k>0; out.push(x); });
   });
   return out;
 }
